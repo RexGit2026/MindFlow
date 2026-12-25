@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MindFlow Studio — 專業心智圖工具</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="theme-classic">
+  <div id="app" class="app-shell">
+    <!-- Top Header & MindManager-style Ribbon Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <div class="brand" title="MindFlow Studio">
+          <svg class="brand-logo" viewBox="0 0 28 28" width="24" height="24" fill="none">
+            <rect x="2" y="2" width="24" height="24" rx="7" fill="url(#brandGrad)" />
+            <circle cx="14" cy="14" r="3.6" fill="#fff" />
+            <path d="M14 10.4V6.8M14 21.2v-3.6M10.4 14H6.8M21.2 14h-3.6M11.5 11.5L8.8 8.8M16.5 16.5l2.7 2.7M16.5 11.5l2.7-2.7M11.5 16.5l-2.7 2.7" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity="0.9"/>
+            <defs>
+              <linearGradient id="brandGrad" x1="2" y1="2" x2="26" y2="26" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#2563EB"/>
+                <stop offset="1" stop-color="#7C3AED"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <span class="brand-name">MindFlow</span>
+        </div>
+
+        <!-- Document Switcher -->
+        <div class="doc-switcher">
+          <select id="docSelect" class="select-compact" title="切換心智圖檔案"></select>
+          <button id="btnNewDoc" class="icon-btn" title="建立新心智圖">
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 4v12M4 10h12" stroke-linecap="round"/></svg>
+          </button>
+          <button id="btnRenameDoc" class="icon-btn" title="重新命名目前檔案">
+            <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M13.8 3.6l2.6 2.6-9.2 9.2-3.4.8.8-3.4 9.2-9.2z" stroke-linejoin="round"/></svg>
+          </button>
+          <button id="btnDeleteDoc" class="icon-btn danger-hover" title="刪除目前檔案">
+            <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4.5 6h11M8 6V4.5h4V6M6 6l.7 9.5a1.2 1.2 0 001.2 1.1h4.2a1.2 1.2 0 001.2-1.1L14 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Main Ribbon Tool Groups -->
+      <div class="toolbar-scroll">
+        <!-- Edit Group -->
+        <div class="tool-group">
+          <button id="btnUndo" class="icon-btn" title="復原 (Ctrl+Z)">
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7.5 6L4 9.5 7.5 13M4.5 9.5H12a4 4 0 010 8h-2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button id="btnRedo" class="icon-btn" title="重做 (Ctrl+Y)">
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12.5 6L16 9.5 12.5 13M15.5 9.5H8a4 4 0 000 8h2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+
+        <div class="tool-divider"></div>
+
+        <!-- Topic Operations -->
+        <div class="tool-group">
+          <button id="btnAddChild" class="tool-btn primary-tint" title="新增子節點 (Tab)">
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="7" width="6" height="6" rx="1.5"/><path d="M8.5 10H12M12 6.5v7M12 6.5h2M12 13.5h2"/><rect x="14" y="4.5" width="3.5" height="4" rx="1"/><rect x="14" y="11.5" width="3.5" height="4" rx="1"/></svg>
+            <span>子節點</span>
+          </button>
+          <button id="btnAddSibling" class="tool-btn" title="新增同層節點 (Enter)">
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="3.5" width="10" height="4.5" rx="1.5"/><rect x="5" y="12" width="10" height="4.5" rx="1.5"/><path d="M10 8v4" stroke-dasharray="1.5 1.5"/></svg>
+            <span>同層</span>
+          </button>
+          <button id="btnBoundary" class="tool-btn" title="切換外框 (Boundary)">
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="14" height="12" rx="3.5" stroke-dasharray="3 2"/><rect x="6.5" y="7.5" width="7" height="5" rx="1.2"/></svg>
+            <span>外框</span>
+          </button>
+          <button id="btnRelation" class="tool-btn" title="建立節點關聯箭頭 (點擊來源再點目標)">
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 14.5C6.5 6.5 13.5 6.5 16 12.5" stroke-dasharray="2.5 2"/><path d="M13 12.2l3.2.6-.7-3.1" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>關聯線</span>
+          </button>
+          <button id="btnDeleteNode" class="icon-btn danger-hover" title="刪除選取項目 (Delete)">
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4.5 6h11M8 6V4.5h4V6M6 6l.7 9.5a1.2 1.2 0 001.2 1.1h4.2a1.2 1.2 0 001.2-1.1L14 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+
+        <div class="tool-divider"></div>
+
+        <!-- Layout & Theme -->
+        <div class="tool-group">
+          <div class="labeled-select" title="切換心智圖版面">
+            <span class="label-tiny">版面</span>
+            <select id="layoutSelect" class="select-compact">
+              <option value="mindmap">經典心智圖</option>
+              <option value="right">向右邏輯圖</option>
+              <option value="org">組織架構圖</option>
+              <option value="fishbone">魚骨分析圖</option>
+            </select>
+          </div>
+          <div class="labeled-select" title="切換視覺主題">
+            <span class="label-tiny">主題</span>
+            <select id="themeSelect" class="select-compact">
+              <option value="classic">經典商務</option>
+              <option value="midnight">極夜深色</option>
+              <option value="emerald">森境翡翠</option>
+              <option value="sunset">暖陽活力</option>
+              <option value="minimal">極簡純白</option>
+            </select>
+          </div>
+          <div class="labeled-select" title="分支連線風格">
+            <span class="label-tiny">連線</span>
+            <select id="edgeStyleSelect" class="select-compact">
+              <option value="bezier">流暢曲線</option>
+              <option value="elbow">直角折線</option>
+              <option value="straight">俐落直線</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="tool-divider"></div>
+
+        <!-- View & Search -->
+        <div class="tool-group">
+          <button id="btnSearch" class="icon-btn" title="搜尋與篩選 (Ctrl+F)">
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="9" r="5.2"/><path d="M13 13l3.8 3.8" stroke-linecap="round"/></svg>
+          </button>
+          <button id="btnFitView" class="icon-btn" title="縮放至置中全圖 (Ctrl+0)">
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3.5 7.5V4a.5.5 0 01.5-.5h3.5M12.5 3.5H16a.5.5 0 01.5.5v3.5M16.5 12.5V16a.5.5 0 01-.5.5h-3.5M7.5 16.5H4a.5.5 0 01-.5-.5v-3.5" stroke-linecap="round"/></svg>
+          </button>
+          <button id="btnExpandAll" class="icon-btn" title="全部展開">
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 8l4-4 4 4M6 12l4 4 4-4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+          <button id="btnCollapseAll" class="icon-btn" title="折疊至第二層">
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 4l4 4 4-4M6 16l4-4 4 4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Pinned Right Actions (Always Visible) -->
+      <div class="topbar-right">
+        <div class="dropdown-wrap">
+          <button id="btnExportMenu" class="tool-btn accent-btn" title="匯入與匯出檔案 (PNG / SVG / Markdown / JSON)">
+            <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 3.5v9M6.5 9l3.5 3.5L13.5 9M4 15.5h12" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>匯入 / 匯出</span>
+          </button>
+          <div id="exportDropdown" class="dropdown-menu hidden">
+            <div class="dropdown-section-title">匯出目標目錄</div>
+            <div class="export-dir-box">
+              <div id="exportDirStatus" class="export-dir-status">每次匯出時自由選擇目錄</div>
+              <div class="export-dir-actions">
+                <button class="btn-xs" data-action="pick-export-dir">📁 選擇預設目錄...</button>
+                <button id="btnClearExportDir" class="btn-xs hidden" data-action="clear-export-dir">恢復每次詢問</button>
+              </div>
+            </div>
+            <div class="dropdown-divider"></div>
+            <div class="dropdown-section-title">匯出心智圖</div>
+            <button class="dropdown-item" data-action="export-png">匯出高解析 PNG 圖片</button>
+            <button class="dropdown-item" data-action="export-svg">匯出向量 SVG 圖檔</button>
+            <button class="dropdown-item" data-action="export-md">匯出 Markdown 大綱 (.md)</button>
+            <button class="dropdown-item" data-action="export-json">儲存專案 JSON (.json)</button>
+            <div class="dropdown-divider"></div>
+            <div class="dropdown-section-title">匯入檔案</div>
+            <button class="dropdown-item" data-action="import-mmap">匯入 MindManager (.mmap / .mm)</button>
+            <button class="dropdown-item" data-action="import-json">載入專案 JSON (.json)</button>
+            <button class="dropdown-item" data-action="import-md">匯入 Markdown 大綱 (.md)</button>
+            <button class="dropdown-item" data-action="import-md-paste">從剪貼簿貼上 Markdown...</button>
+          </div>
+        </div>
+
+        <button id="btnToggleInspector" class="tool-btn active" title="開關右側屬性面板">
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2.5" y="3.5" width="15" height="13" rx="2"/><path d="M12.5 3.5v13"/></svg>
+          <span>屬性</span>
+        </button>
+        <button id="btnHelp" class="icon-btn" title="快速鍵說明 (?)">
+          <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="10" r="7.5"/><path d="M8.1 7.6a2.1 2.1 0 013.9 1c0 1.4-2 1.7-2 3.1" stroke-linecap="round"/><circle cx="10" cy="14.3" r="0.8" fill="currentColor" stroke="none"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Workspace: Canvas + Right Inspector -->
+    <div class="workspace">
+      <!-- Interactive Canvas Area -->
+      <main id="canvasContainer" class="canvas-container">
+        <!-- Mode Banner (e.g. Relationship Creation Mode) -->
+        <div id="modeBanner" class="mode-banner hidden">
+          <span id="modeBannerText">關聯線模式：請點擊目標節點完成連線</span>
+          <button id="btnCancelMode" class="btn-xs">取消 (Esc)</button>
+        </div>
+
+        <!-- Floating Search & Filter Bar -->
+        <div id="searchBar" class="search-bar hidden">
+          <div class="search-row">
+            <svg viewBox="0 0 20 20" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="9" r="5.2"/><path d="M13 13l3.8 3.8" stroke-linecap="round"/></svg>
+            <input id="searchInput" type="text" placeholder="搜尋節點文字、筆記或標籤..." autocomplete="off" />
+            <span id="searchCount" class="search-count">0 / 0</span>
+            <button id="btnSearchPrev" class="icon-btn-xs" title="上一個">▲</button>
+            <button id="btnSearchNext" class="icon-btn-xs" title="下一個">▼</button>
+            <button id="btnCloseSearch" class="icon-btn-xs" title="關閉">✕</button>
+          </div>
+          <div class="filter-row">
+            <span class="filter-label">篩選：</span>
+            <select id="filterPriority" class="select-xs">
+              <option value="">全部優先級</option>
+              <option value="1">P1 最高</option>
+              <option value="2">P2 高</option>
+              <option value="3">P3 中</option>
+              <option value="4">P4 低</option>
+              <option value="5">P5 最低</option>
+            </select>
+            <select id="filterProgress" class="select-xs">
+              <option value="">全部進度</option>
+              <option value="0">0% 未開始</option>
+              <option value="25">25%</option>
+              <option value="50">50%</option>
+              <option value="75">75%</option>
+              <option value="100">100% 完成</option>
+            </select>
+            <button id="btnClearFilter" class="btn-xs">清除篩選</button>
+          </div>
+        </div>
+
+        <!-- Main SVG Canvas -->
+        <svg id="mindmapSvg" class="mindmap-svg" xmlns="http://www.w3.org/2000/svg">
+          <defs id="svgDefs"></defs>
+          <g id="viewportGroup">
+            <g id="boundariesLayer"></g>
+            <g id="edgesLayer"></g>
+            <g id="nodesLayer"></g>
+            <g id="relationshipsLayer"></g>
+            <g id="dragLayer"></g>
+          </g>
+        </svg>
+
+        <!-- Inline Topic Text Editor Overlay -->
+        <div id="inlineEditorWrap" class="inline-editor-wrap hidden">
+          <textarea id="inlineEditor" rows="1" spellcheck="false"></textarea>
+        </div>
+
+        <!-- Interactive Minimap -->
+        <div id="minimapWrap" class="minimap-wrap">
+          <div class="minimap-header">
+            <span>導覽小地圖</span>
+            <button id="btnToggleMinimap" class="icon-btn-xs" title="收合/展開小地圖">—</button>
+          </div>
+          <svg id="minimapSvg" class="minimap-svg" viewBox="0 0 220 140">
+            <g id="minimapContent"></g>
+            <rect id="minimapViewport" class="minimap-viewport" x="0" y="0" width="50" height="40" />
+          </svg>
+        </div>
+
+        <!-- Bottom-Left Floating Status & Zoom Bar -->
+        <div class="canvas-statusbar">
+          <span id="statusNodes">節點: 0</span>
+          <span class="status-dot">•</span>
+          <span id="statusSave" class="status-save">已自動儲存</span>
+          <span class="status-dot">•</span>
+          <div class="zoom-controls">
+            <button id="btnZoomOut" class="icon-btn-xs" title="縮小 (Ctrl+-)">−</button>
+            <input id="zoomSlider" type="range" min="25" max="200" value="100" step="5" title="縮放比例" />
+            <button id="btnZoomIn" class="icon-btn-xs" title="放大 (Ctrl++)">+</button>
+            <button id="btnZoomReset" class="zoom-pct" title="重設為 100%">100%</button>
+          </div>
+        </div>
+      </main>
+
+      <!-- Right Inspector Panel (MindManager Style) -->
+      <aside id="inspectorPanel" class="inspector-panel">
+        <div class="inspector-tabs">
+          <button class="inspector-tab active" data-tab="markers">標記與任務</button>
+          <button class="inspector-tab" data-tab="notes">筆記與圖片</button>
+          <button class="inspector-tab" data-tab="style">樣式與外框</button>
+        </div>
+
+        <div id="inspectorEmpty" class="inspector-empty hidden">
+          <p>請點選畫布上的任意節點以檢視與編輯屬性</p>
+        </div>
+
+        <div id="inspectorBody" class="inspector-body">
+          <!-- Selected Node Summary -->
+          <div class="selected-topic-banner">
+            <span class="selected-badge" id="selectedNodeLevel">中心主題</span>
+            <input id="inspectorTitleInput" type="text" class="topic-title-input" placeholder="主題文字" />
+          </div>
+
+          <!-- TAB 1: Markers, Priority, Progress, Icons, Tags -->
+          <div class="tab-pane active" data-pane="markers">
+            <section class="prop-section">
+              <div class="prop-header">
+                <h4>優先級 (Priority)</h4>
+                <button class="btn-link-xs" id="btnClearPriority">清除</button>
+              </div>
+              <div class="priority-grid" id="priorityPicker">
+                <button class="prio-btn prio-1" data-prio="1" title="P1 緊急重要">1</button>
+                <button class="prio-btn prio-2" data-prio="2" title="P2 高優先">2</button>
+                <button class="prio-btn prio-3" data-prio="3" title="P3 一般">3</button>
+                <button class="prio-btn prio-4" data-prio="4" title="P4 低優先">4</button>
+                <button class="prio-btn prio-5" data-prio="5" title="P5 參考">5</button>
+              </div>
+            </section>
+
+            <section class="prop-section">
+              <div class="prop-header">
+                <h4>任務進度 (Progress)</h4>
+                <button class="btn-link-xs" id="btnClearProgress">清除</button>
+              </div>
+              <div class="progress-grid" id="progressPicker">
+                <button class="prog-btn" data-prog="0" title="0% 未開始">
+                  <svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+                  <span>0%</span>
+                </button>
+                <button class="prog-btn" data-prog="25" title="25% 進行中">
+                  <svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="9" fill="none" stroke="#3B82F6" stroke-width="2"/><path d="M12 12V3A9 9 0 0121 12Z" fill="#3B82F6"/></svg>
+                  <span>25%</span>
+                </button>
+                <button class="prog-btn" data-prog="50" title="50% 一半">
+                  <svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="9" fill="none" stroke="#3B82F6" stroke-width="2"/><path d="M12 12V3A9 9 0 0112 21Z" fill="#3B82F6"/></svg>
+                  <span>50%</span>
+                </button>
+                <button class="prog-btn" data-prog="75" title="75% 快完成">
+                  <svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="9" fill="none" stroke="#3B82F6" stroke-width="2"/><path d="M12 12V3A9 9 0 113 12Z" fill="#3B82F6"/></svg>
+                  <span>75%</span>
+                </button>
+                <button class="prog-btn" data-prog="100" title="100% 已完成">
+                  <svg viewBox="0 0 24 24" width="22" height="22"><circle cx="12" cy="12" r="9" fill="#10B981"/><path d="M8 12.2l2.7 2.8 5.4-5.6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  <span>完成</span>
+                </button>
+              </div>
+            </section>
+
+            <section class="prop-section">
+              <div class="prop-header">
+                <h4>圖示標記 (Icons)</h4>
+                <button class="btn-link-xs" id="btnClearIcons">全部清除</button>
+              </div>
+              <div id="iconPicker" class="emoji-grid"></div>
+            </section>
+
+            <section class="prop-section">
+              <div class="prop-header">
+                <h4>標籤 (Tags)</h4>
+              </div>
+              <div class="tag-input-row">
+                <input id="tagInput" type="text" placeholder="輸入標籤後按 Enter..." />
+                <button id="btnAddTag" class="btn-sm">加入</button>
+              </div>
+              <div id="tagList" class="tag-list"></div>
+            </section>
+
+            <section class="prop-section">
+              <div class="prop-header">
+                <h4>節點關聯箭頭 (Relationships)</h4>
+                <button id="btnInspectorAddRel" class="btn-link-xs">+ 新增關聯</button>
+              </div>
+              <div id="relationList" class="relation-list"></div>
+            </section>
+          </div>
+
+          <!-- TAB 2: Notes, Image & Hyperlink -->
+          <div class="tab-pane" data-pane="notes">
+            <section class="prop-section">
+              <div class="prop-header">
+                <h4>節點圖片 (Image)</h4>
+                <button id="btnClearImage" class="btn-link-xs">移除</button>
+              </div>
+              <div class="image-prop-box">
+                <div id="inspectorImagePreviewWrap" class="image-thumb-wrap hidden">
+                  <img id="inspectorImageThumb" class="image-thumb" alt="節點圖片預覽" />
+                  <div class="style-row">
+                    <label>圖片寬度</label>
+                    <div class="width-control">
+                      <input id="nodeImgWidthSlider" type="range" min="60" max="560" step="10" value="240" />
+                      <span id="nodeImgWidthVal" class="width-val">240 px</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="link-actions">
+                  <button id="btnUploadImage" class="btn-sm primary">上傳 / 插入圖片</button>
+                </div>
+                <p class="empty-hint">提示：選取節點後可直接按 <code>Ctrl+V</code> 貼上截圖，或拖曳圖檔至畫布。</p>
+              </div>
+            </section>
+
+            <section class="prop-section">
+              <div class="prop-header">
+                <h4>節點筆記 (Topic Notes)</h4>
+                <button id="btnToggleNotePreview" class="btn-link-xs">預覽</button>
+              </div>
+              <textarea id="noteTextarea" class="note-textarea" rows="10" placeholder="支援簡易 Markdown（標題、清單、**粗體**、`程式碼`）..."></textarea>
+              <div id="notePreview" class="note-preview hidden"></div>
+            </section>
+
+            <section class="prop-section">
+              <div class="prop-header">
+                <h4>超連結 (Hyperlink)</h4>
+                <button id="btnClearLink" class="btn-link-xs">移除</button>
+              </div>
+              <div class="form-stack">
+                <label class="field-label">網址 (URL)</label>
+                <input id="linkUrlInput" type="url" placeholder="https://example.com" />
+                <label class="field-label">顯示名稱（選填）</label>
+                <input id="linkLabelInput" type="text" placeholder="參考文件" />
+                <div class="link-actions">
+                  <button id="btnSaveLink" class="btn-sm primary">套用連結</button>
+                  <a id="btnOpenLink" class="btn-sm hidden" target="_blank" rel="noopener noreferrer">開啟連結 ↗</a>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- TAB 3: Style & Boundary -->
+          <div class="tab-pane" data-pane="style">
+            <section class="prop-section">
+              <div class="prop-header">
+                <h4>節點外觀</h4>
+                <button id="btnResetStyle" class="btn-link-xs">重設預設</button>
+              </div>
+              <div class="style-row">
+                <label>形狀</label>
+                <select id="nodeShapeSelect" class="select-sm">
+                  <option value="">自動（依主題）</option>
+                  <option value="rounded">圓角卡片</option>
+                  <option value="pill">膠囊形</option>
+                  <option value="rect">俐落矩形</option>
+                  <option value="underline">經典底線</option>
+                </select>
+              </div>
+              <div class="style-row">
+                <label>字體大小</label>
+                <select id="nodeFontSizeSelect" class="select-sm">
+                  <option value="">自動（依層級）</option>
+                  <option value="12">12 px</option>
+                  <option value="14">14 px</option>
+                  <option value="16">16 px</option>
+                  <option value="18">18 px</option>
+                  <option value="22">22 px</option>
+                </select>
+              </div>
+              <div class="style-row">
+                <label>方格寬度</label>
+                <div class="width-control">
+                  <input id="nodeWidthSlider" type="range" min="80" max="640" step="10" value="180" title="拖曳調整文字方格寬度" />
+                  <span id="nodeWidthVal" class="width-val">自動</span>
+                  <button id="btnAutoWidth" class="btn-link-xs" title="重設為自動寬度">自動</button>
+                </div>
+              </div>
+              <div class="style-row">
+                <label>填滿底色</label>
+                <div class="color-swatches" id="fillColorSwatches"></div>
+              </div>
+              <div class="style-row">
+                <label>文字顏色</label>
+                <div class="color-swatches" id="textColorSwatches"></div>
+              </div>
+              <div class="style-row">
+                <label>分支線色</label>
+                <div class="color-swatches" id="branchColorSwatches"></div>
+              </div>
+            </section>
+
+            <section class="prop-section">
+              <div class="prop-header">
+                <h4>外框 (Boundary)</h4>
+                <label class="switch-inline">
+                  <input id="boundaryToggle" type="checkbox" />
+                  <span>啟用外框</span>
+                </label>
+              </div>
+              <div id="boundaryOptions" class="form-stack hidden">
+                <label class="field-label">外框標題</label>
+                <input id="boundaryLabelInput" type="text" placeholder="例如：第一階段交付範圍" />
+                <div class="style-row">
+                  <label>外框樣式</label>
+                  <select id="boundaryStyleSelect" class="select-sm">
+                    <option value="dashed">虛線圓角</option>
+                    <option value="solid">實線圓角</option>
+                    <option value="cloud">波浪雲朵</option>
+                  </select>
+                </div>
+                <div class="style-row">
+                  <label>外框色調</label>
+                  <div class="color-swatches" id="boundaryColorSwatches"></div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Right-Click Context Menu -->
+  <div id="contextMenu" class="context-menu hidden">
+    <button class="ctx-item" data-ctx="add-child">新增子節點 <kbd>Tab</kbd></button>
+    <button class="ctx-item" data-ctx="add-sibling">新增同層節點 <kbd>Enter</kbd></button>
+    <button class="ctx-item" data-ctx="edit">編輯文字 <kbd>Space</kbd></button>
+    <div class="ctx-divider"></div>
+    <button class="ctx-item" data-ctx="copy">複製分支 <kbd>Ctrl+C</kbd></button>
+    <button class="ctx-item" data-ctx="paste">貼上為子節點 <kbd>Ctrl+V</kbd></button>
+    <button class="ctx-item" data-ctx="toggle-collapse">折疊 / 展開子節點 <kbd>/</kbd></button>
+    <div class="ctx-divider"></div>
+    <button class="ctx-item" data-ctx="toggle-boundary">切換外框 (Boundary)</button>
+    <button class="ctx-item" data-ctx="start-relation">從此節點拉出關聯線</button>
+    <button class="ctx-item" data-ctx="insert-image">插入 / 更換節點圖片</button>
+    <button class="ctx-item" data-ctx="remove-image">移除節點圖片</button>
+    <div class="ctx-divider"></div>
+    <button class="ctx-item danger" data-ctx="delete">刪除節點 <kbd>Del</kbd></button>
+  </div>
+
+  <!-- Help / Shortcuts Modal -->
+  <div id="helpModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>MindFlow 快速鍵與操作指南</h3>
+        <button class="icon-btn" data-close-modal="helpModal">✕</button>
+      </div>
+      <div class="modal-body shortcuts-grid">
+        <div class="shortcut-group">
+          <h4>節點編輯與導覽</h4>
+          <div class="shortcut-item"><kbd>Tab</kbd><span>新增子節點</span></div>
+          <div class="shortcut-item"><kbd>Enter</kbd><span>新增同層節點</span></div>
+          <div class="shortcut-item"><kbd>Shift + Enter</kbd><span>於上方新增同層節點</span></div>
+          <div class="shortcut-item"><kbd>Space / F2 / 雙擊</kbd><span>編輯節點文字</span></div>
+          <div class="shortcut-item"><kbd>Delete / Backspace</kbd><span>刪除選取節點或關聯線</span></div>
+          <div class="shortcut-item"><kbd>方向鍵 ↑↓←→</kbd><span>在節點間快速移動</span></div>
+          <div class="shortcut-item"><kbd>/ 或 -</kbd><span>折疊或展開目前分支</span></div>
+        </div>
+        <div class="shortcut-group">
+          <h4>畫布、剪貼簿與進階</h4>
+          <div class="shortcut-item"><kbd>拖曳節點</kbd><span>重排順序或移動至其他父節點</span></div>
+          <div class="shortcut-item"><kbd>滾輪 / Ctrl+滾輪</kbd><span>縮放畫布</span></div>
+          <div class="shortcut-item"><kbd>空白處拖曳</kbd><span>平移畫布</span></div>
+          <div class="shortcut-item"><kbd>Ctrl + Z / Y</kbd><span>復原 / 重做</span></div>
+          <div class="shortcut-item"><kbd>Ctrl + C / X / V</kbd><span>複製 / 剪下 / 貼上分支或截圖</span></div>
+          <div class="shortcut-item"><kbd>Ctrl + F</kbd><span>開啟搜尋與標記篩選</span></div>
+          <div class="shortcut-item"><kbd>Ctrl + 0</kbd><span>自動縮放置中全圖</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Paste Markdown Modal -->
+  <div id="mdModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>從 Markdown 建立心智圖</h3>
+        <button class="icon-btn" data-close-modal="mdModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-hint">請貼上使用 <code>#</code> 標題或縮排清單 (<code>-</code> / <code>*</code>) 的 Markdown 大綱：</p>
+        <textarea id="mdPasteInput" class="note-textarea" rows="12" placeholder="# 專案規劃&#10;## 需求分析&#10;- 使用者訪談&#10;- 競品調研&#10;## 開發里程碑&#10;- MVP 版本&#10;- 測試上線"></textarea>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-sm" data-close-modal="mdModal">取消</button>
+        <button id="btnConfirmMdPaste" class="btn-sm primary">匯入為新心智圖</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Image Fullscreen Lightbox Modal -->
+  <div id="imageModal" class="modal-backdrop hidden">
+    <div class="modal-card image-modal-card">
+      <div class="modal-header">
+        <h3 id="imageModalTitle">圖片預覽</h3>
+        <button class="icon-btn" data-close-modal="imageModal">✕</button>
+      </div>
+      <div class="modal-body image-modal-body">
+        <img id="imageModalImg" alt="圖片預覽" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden File Inputs -->
+  <input id="fileInputImage" type="file" accept="image/*" class="hidden" />
+  <input id="fileInputMmap" type="file" accept=".mmap,.xmmap,.mm,.xml" class="hidden" />
+  <input id="fileInputJson" type="file" accept=".json,application/json" class="hidden" />
+  <input id="fileInputMd" type="file" accept=".md,.markdown,.txt,text/markdown,text/plain" class="hidden" />
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Modular Zero-Build Scripts (Works on file:// and http://) -->
+  <script src="js/themes.js"></script>
+  <script src="js/model.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/io.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
